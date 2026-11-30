@@ -9,14 +9,15 @@
   // ---------------------------------------------------------
   // SETTINGS
   // ---------------------------------------------------------
-  const KAKAO_JS_KEY    = '1bba4e659f27bfe21428069607505228'; // 카카오 JavaScript 키 (앱: 석주♡혜준)
+  const KAKAO_JS_KEY    = '1bba4e659f27bfe21428069607505228'; // 카카오톡 공유용 JavaScript 키
+  const KAKAO_MAP_KEY   = '1bba4e659f27bfe21428069607505228'; // 카카오맵용 JavaScript 키 (무료 쿼터가 있는 앱: 석주ෆ혜준)
   const SITE_URL        = 'https://sj-hj-wedding.github.io/';
   const SHARE_TITLE     = '석주 ෆ 혜준 결혼합니다';
-  const SHARE_DESC      = '2027. 8. 21. 토요일 오후 6시\n에스가든웨딩 동탄점';
+  const SHARE_DESC      = '2027. 8. 21. 토요일 오후 6시\n아르떼벨라';
   const SHARE_IMAGE     = SITE_URL + 'images/og-ticket.jpg?v=2'; // 카톡 카드 이미지 (티켓 모양, 1200 × 630)
   const SHARE_IMAGE_W   = 1200;
   const SHARE_IMAGE_H   = 630;
-  const VENUE_NAME      = '에스가든웨딩 동탄점';
+  const VENUE_NAME      = '아르떼벨라';
   const VENUE_ADDR      = '경기 화성시 동탄영천로 150'; // 지도 위치를 찾을 때 쓰는 주소 (도로명까지만)
   const WEDDING_AT      = new Date(2027, 7, 21, 18, 0, 0); // 2027-08-21 18:00 (월은 0부터)
   const GALLERY_COUNT   = 12;  // images/gallery/01.jpg ~ 12.jpg
@@ -607,10 +608,10 @@
   function setupMap() {
     const box = $('.map');
     const canvas = $('#map-canvas');
-    if (!box || !canvas || !KAKAO_JS_KEY) return;
+    if (!box || !canvas || !KAKAO_MAP_KEY) return;
 
     const s = document.createElement('script');
-    s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false&libraries=services`;
+    s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_MAP_KEY}&autoload=false&libraries=services`;
     s.onload = () => {
       if (!window.kakao || !window.kakao.maps) return;
       kakao.maps.load(() => {
