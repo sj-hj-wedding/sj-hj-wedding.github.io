@@ -498,7 +498,9 @@ img { display: block; max-width: 100%; }
   font-family: var(--f-en); font-size: 8px; letter-spacing: 0.05em;
 }
 .reel-open { display: block; width: 100%; -webkit-tap-highlight-color: transparent; }
-.reel-open .photo { width: 100%; aspect-ratio: 3 / 4; border-radius: 4px; }
+.reel-open .photo { width: 100%; aspect-ratio: 3 / 4; border-radius: 4px; background: #050505; }
+/* 사진을 자르지 않고 통째로: 가로 사진은 위아래에 검은 여백 */
+.reel-open .photo img { object-fit: contain; }
 .reel-nav {
   position: absolute; top: 50%; z-index: 3;
   transform: translateY(-50%);
