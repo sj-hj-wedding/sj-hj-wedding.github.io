@@ -475,32 +475,41 @@ img { display: block; max-width: 100%; }
    7. GALLERY — film reel
    ========================================================= */
 .reel {
+  position: relative;
   margin-top: 40px;
   overflow: hidden;
   background: #050505;
   touch-action: pan-y;
-  cursor: grab;
   -webkit-user-select: none; user-select: none;
 }
-.reel-track { display: flex; width: max-content; will-change: transform; }
+.reel-track { display: flex; will-change: transform; }
+/* 필름 한 칸 = 화면 너비 */
 .reel-slide {
-  position: relative;
   flex: none;
-  display: flex; align-items: center; justify-content: center;
-  width: 220px; height: 314px;
+  width: 100%;
+  padding: 0 14px;
   background: #050505;
-  border-left: 1px solid #1c1c1c;
 }
-.reel-slide::before, .reel-slide::after {
-  position: absolute; left: 8px; right: 8px;
+.reel-edge {
   display: flex; justify-content: space-between;
+  height: 22px; line-height: 22px;
+  padding: 0 4px;
   color: #8a8a8a;
-  font-family: var(--f-en); font-size: 6.5px; letter-spacing: 0.04em;
-  white-space: pre;
+  font-family: var(--f-en); font-size: 8px; letter-spacing: 0.05em;
 }
-.reel-slide::before { content: attr(data-no) 'A                                              SJ ♥ HJ Film'; top: 4px; }
-.reel-slide::after  { content: '000-400  ═══                                                      ' attr(data-no); bottom: 4px; }
-.reel-slide .photo { width: 210px; height: 280px; border-radius: 4px; }
+.reel-open { display: block; width: 100%; -webkit-tap-highlight-color: transparent; }
+.reel-open .photo { width: 100%; aspect-ratio: 3 / 4; border-radius: 4px; }
+.reel-nav {
+  position: absolute; top: 50%; z-index: 3;
+  transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 64px;
+  color: #fff;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6));
+  -webkit-tap-highlight-color: transparent;
+}
+.reel-prev { left: 10px; }
+.reel-next { right: 10px; }
 /* 사진 목록 (썸네일) */
 .thumbs {
   display: grid;

@@ -155,50 +155,50 @@
   }
 
   // ---------------------------------------------------------
-  // 7. Gallery reel (필름 슬라이더: 무한 반복 + 자동 넘김)
+  // 7. Gallery: 한 장씩 보는 필름 프레임 + < > 버튼 + 사진 목록
   // ---------------------------------------------------------
-  const SLIDE_W = 220;
   function setupGallery() {
     const reel = $('#reel');
     if (!reel) return;
     const N = GALLERY_COUNT;
-    const AUTO_DELAY = 2000;   // 멈춰 있는 시간
-    const AUTO_SPEED = 2000;   // 다음 사진으로 미끄러지는 시간
-    const DRAG_SPEED = 500;    // 손을 뗐을 때 자리 잡는 시간
+    const SPEED = 450;   // 넘어가는 시간(ms)
 
+    // 끝에서 처음으로 자연스럽게 이어지도록 앞뒤에 한 장씩 복제
+    const order = [N - 1, ...Array.from({ length: N }, (_, i) => i), 0];
     const slide = (i) =>
-      `<button type="button" class="reel-slide" data-index="${i}" data-no="${i + 1}" aria-label="사진 ${i + 1} 크게 보기">` +
-      `<span class="photo" data-label="${i + 1}"><img src="images/gallery/${pad2(i + 1)}.jpg" alt="갤러리 사진 ${i + 1}" loading="lazy" draggable="false"></span>` +
-      `</button>`;
-    let html = '';
-    for (let copy = 0; copy < 3; copy++) for (let i = 0; i < N; i++) html += slide(i);
+      `<div class="reel-slide" data-index="${i}">` +
+        `<p class="reel-edge"><span>${i + 1}A</span><span>SJ ♥ HJ Film</span><span>${i + 1}A</span></p>` +
+        `<button type="button" class="reel-open" data-index="${i}" aria-label="사진 ${i + 1} 크게 보기">` +
+          `<span class="photo" data-label="${i + 1}"><img src="images/gallery/${pad2(i + 1)}.jpg" alt="갤러리 사진 ${i + 1}" loading="lazy" draggable="false"></span>` +
+        `</button>` +
+        `<p class="reel-edge"><span>000-400 ═══</span><span>${i + 1} / ${N}</span></p>` +
+      `</div>`;
     const track = document.createElement('div');
     track.className = 'reel-track';
-    track.innerHTML = html;
+    track.innerHTML = order.map(slide).join('');
     reel.innerHTML = '';
     reel.appendChild(track);
     $$('img', track).forEach(watchPhoto);
 
-    const centerOffset = () => (reel.clientWidth - SLIDE_W) / 2;
-    const xOf = (i) => centerOffset() - i * SLIDE_W;
-    let index = N;          // 가운데 묶음의 첫 사진
-    let curX = 0;
-    let timer = null;
-    let inView = false;
-    let dragging = false;
+    const prev = document.createElement('button');
+    prev.type = 'button'; prev.className = 'reel-nav reel-prev'; prev.setAttribute('aria-label', '이전 사진');
+    prev.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const next = prev.cloneNode(true);
+    next.className = 'reel-nav reel-next'; next.setAttribute('aria-label', '다음 사진');
+    next.querySelector('path').setAttribute('d', 'M9 5l7 7-7 7');
+    reel.append(prev, next);
 
-    function place(x, ms) {
-      curX = x;
+    let index = 0;      // 실제 사진 번호 (0 ~ N-1)
+    let pos = 1;        // track 안에서의 위치 (복제 포함)
+    let busy = false;
+
+    const width = () => reel.clientWidth;
+    function place(offsetPx, ms) {
       track.style.transition = ms ? `transform ${ms}ms ease` : 'none';
-      track.style.transform = `translate3d(${x}px, 0, 0)`;
+      track.style.transform = `translate3d(${-pos * width() + (offsetPx || 0)}px, 0, 0)`;
     }
-    // 양 끝 묶음으로 넘어가면 가운데 묶음의 같은 자리로 순간 이동 (눈에 띄지 않음)
-    function normalize() {
-      if (index >= 2 * N) index -= N;
-      else if (index < N) index += N;
-      place(xOf(index), 0);
-    }
-    // 아래 사진 목록(썸네일): 누르면 위 필름이 그 사진으로 이동
+
+    // 사진 목록(썸네일)
     const thumbsBox = $('#thumbs');
     let thumbs = [];
     if (thumbsBox) {
@@ -213,116 +213,93 @@
       thumbsBox.addEventListener('click', (e) => {
         const b = e.target.closest('.thumb');
         if (!b) return;
-        const k = parseInt(b.dataset.index, 10);
-        let diff = k - (((index % N) + N) % N);
-        if (diff > N / 2) diff -= N;
-        if (diff < -N / 2) diff += N;
-        clearTimeout(timer);
-        if (diff === 0) { schedule(); return; }
-        goTo(index + diff, 700);
+        show(parseInt(b.dataset.index, 10));
         haptic(8);
       });
     }
     function setActive() {
-      const k = ((index % N) + N) % N;
       thumbs.forEach((b, i) => {
-        b.classList.toggle('is-active', i === k);
-        b.setAttribute('aria-current', i === k ? 'true' : 'false');
+        b.classList.toggle('is-active', i === index);
+        b.setAttribute('aria-current', i === index ? 'true' : 'false');
       });
     }
 
-    function goTo(i, ms) {
-      index = i;
+    // 한 장 앞/뒤로
+    function step(delta) {
+      if (busy) return;
+      busy = !isReduced();
+      pos += delta;
+      index = (index + delta + N) % N;
       setActive();
-      place(xOf(index), isReduced() ? 0 : ms);
-      if (isReduced()) normalize();
+      place(0, isReduced() ? 0 : SPEED);
+      clearTimeout(settleTimer);
+      if (isReduced()) settle();
+      else settleTimer = setTimeout(settle, SPEED + 30);
     }
-    function lightboxOpen() { const lb = $('#lightbox'); return lb && !lb.hidden; }
-    function schedule() {
-      clearTimeout(timer);
-      if (isReduced()) return;
-      timer = setTimeout(() => {
-        if (!inView || dragging || document.hidden || lightboxOpen()) { schedule(); return; }
-        goTo(index + 1, AUTO_SPEED);
-      }, AUTO_DELAY);
+    // 특정 사진으로 바로
+    function show(i) {
+      if (i === index) return;
+      index = i;
+      pos = i + 1;
+      setActive();
+      place(0, isReduced() ? 0 : SPEED);
     }
-    track.addEventListener('transitionend', (e) => {
-      if (e.target !== track || e.propertyName !== 'transform') return;
-      normalize();
-      schedule();
-    });
+    // 복제 위치에 도착하면 진짜 위치로 순간 이동 (눈에 안 보임)
+    let settleTimer = null;
+    function settle() {
+      if (pos === 0) pos = N;
+      else if (pos === N + 1) pos = 1;
+      place(0, 0);
+      busy = false;
+    }
 
-    place(xOf(index), 0);
+    prev.addEventListener('click', (e) => { e.stopPropagation(); step(-1); haptic(8); });
+    next.addEventListener('click', (e) => { e.stopPropagation(); step(1); haptic(8); });
+    window.addEventListener('resize', () => place(0, 0));
+    place(0, 0);
     setActive();
-    window.addEventListener('resize', () => place(xOf(index), 0));
-
-    // 화면에 들어오면 자동 넘김 시작
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        inView = entries[0].isIntersecting;
-        if (inView) schedule();
-      }, { threshold: 0.2 }).observe(reel);
-    } else { inView = true; schedule(); }
 
     // 손으로 넘기기 (가로로 끌 때만 — 세로 스크롤은 그대로)
-    let startX = 0, startY = 0, baseX = 0, moved = false, pid = null, lockDir = '';
-    const currentX = () => {
-      const m = getComputedStyle(track).transform;
-      if (!m || m === 'none') return curX;
-      const v = m.match(/matrix\(([^)]+)\)/);
-      return v ? parseFloat(v[1].split(',')[4]) : curX;
-    };
+    let startX = 0, startY = 0, dx = 0, pid = null, lockDir = '', moved = false;
     reel.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      pid = e.pointerId;
-      startX = e.clientX; startY = e.clientY;
-      baseX = currentX();
-      moved = false; lockDir = '';
-      clearTimeout(timer);
+      if (e.target.closest('.reel-nav') || busy) return;
+      pid = e.pointerId; startX = e.clientX; startY = e.clientY; dx = 0; lockDir = ''; moved = false;
     });
     reel.addEventListener('pointermove', (e) => {
       if (pid === null || e.pointerId !== pid) return;
-      const dx = e.clientX - startX, dy = e.clientY - startY;
+      dx = e.clientX - startX;
+      const dy = e.clientY - startY;
       if (!lockDir) {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
         lockDir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-        if (lockDir === 'x') {
-          dragging = true; moved = true;
-          try { reel.setPointerCapture(pid); } catch (err) {}
-        }
+        if (lockDir === 'x') { moved = true; try { reel.setPointerCapture(pid); } catch (err) {} }
       }
-      if (lockDir !== 'x') return;
-      place(baseX + dx, 0);
+      if (lockDir === 'x') place(dx, 0);
     });
     const endDrag = (e) => {
       if (pid === null || (e && e.pointerId !== pid)) return;
       pid = null;
-      if (dragging) {
-        dragging = false;
-        // 가장 가까운 사진으로 (살짝만 끌어도 한 장은 넘어가게)
-        const dx = curX - baseX;
-        let target = Math.round((centerOffset() - curX) / SLIDE_W);
-        if (target === index && Math.abs(dx) > 40) target += dx < 0 ? 1 : -1;
-        goTo(target, DRAG_SPEED);
-        if (isReduced()) schedule();
-      } else {
-        // 끌지 않았으면 멈춘 자리에서 이어서 진행
-        const nearest = Math.round((centerOffset() - currentX()) / SLIDE_W);
-        if (Math.abs(xOf(nearest) - currentX()) > 1) goTo(Math.max(nearest, index), DRAG_SPEED);
-        else schedule();
-      }
+      if (lockDir !== 'x') return;
+      if (dx < -50) step(1);
+      else if (dx > 50) step(-1);
+      else place(0, 250);
     };
     reel.addEventListener('pointerup', endDrag);
     reel.addEventListener('pointercancel', endDrag);
 
-    // 클릭 → 크게 보기 (끌었을 때는 열지 않음)
+    // 사진을 누르면 크게 보기 (끌었을 때는 열지 않음)
     reel.addEventListener('click', (e) => {
       if (moved) { moved = false; e.preventDefault(); return; }
-      const btn = e.target.closest('.reel-slide');
+      const btn = e.target.closest('.reel-open');
       if (!btn) return;
       openLightbox(parseInt(btn.dataset.index, 10));
     });
+
+    // 크게 보기에서 넘긴 사진에 맞춰 갤러리도 따라감
+    galleryShow = (i) => { show(i); };
   }
+  let galleryShow = null;
 
   // ---------------------------------------------------------
   // 8. Lightbox: prev/next + swipe + pinch zoom + double-tap
@@ -350,6 +327,7 @@
     const reset = () => { scale = 1; originX = 0; originY = 0; img.style.transform = ''; };
 
     function render() {
+      if (galleryShow) galleryShow(idx);
       img.src = srcOf(idx);
       img.alt = `갤러리 사진 ${idx + 1}`;
       if (count) count.textContent = `${idx + 1} / ${N}`;
