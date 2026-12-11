@@ -501,7 +501,33 @@ img { display: block; max-width: 100%; }
 .reel-slide::before { content: attr(data-no) 'A                                              SJ ♥ HJ Film'; top: 4px; }
 .reel-slide::after  { content: '000-400  ═══                                                      ' attr(data-no); bottom: 4px; }
 .reel-slide .photo { width: 210px; height: 280px; border-radius: 4px; }
-.reel-hint { margin-top: 30px; font-size: 14px; color: var(--c-brown); }
+/* 사진 목록 (썸네일) */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 14px 16px 0;
+}
+.thumb {
+  display: block;
+  position: relative;
+  border-radius: 3px;
+  overflow: hidden;
+  opacity: 0.55;
+  transition: opacity .3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.thumb .photo { width: 100%; aspect-ratio: 1 / 1; }
+.thumb .photo::after { font-size: 11px; }
+.thumb.is-active { opacity: 1; }
+.thumb.is-active::after {
+  content: '';
+  position: absolute; inset: 0; z-index: 2;
+  border: 2px solid var(--c-ink);
+  border-radius: 3px;
+  pointer-events: none;
+}
+.reel-hint { margin-top: 24px; font-size: 14px; color: var(--c-brown); }
 
 /* =========================================================
    8. LOCATION

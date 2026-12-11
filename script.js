@@ -13,11 +13,11 @@
   const KAKAO_MAP_KEY   = '1bba4e659f27bfe21428069607505228'; // 카카오맵용 JavaScript 키 (무료 쿼터가 있는 앱: 석주ෆ혜준)
   const SITE_URL        = 'https://sj-hj-wedding.github.io/';
   const SHARE_TITLE     = '석주 ෆ 혜준 결혼합니다';
-  const SHARE_DESC      = '2027. 8. 21. 토요일 오후 6시\n아르떼벨라';
+  const SHARE_DESC      = '2027. 8. 21. 토요일 오후 6시\n아르떼벨라 동탄';
   const SHARE_IMAGE     = SITE_URL + 'images/og-ticket.jpg?v=2'; // 카톡 카드 이미지 (티켓 모양, 1200 × 630)
   const SHARE_IMAGE_W   = 1200;
   const SHARE_IMAGE_H   = 630;
-  const VENUE_NAME      = '아르떼벨라';
+  const VENUE_NAME      = '아르떼벨라 동탄';
   const VENUE_ADDR      = '경기 화성시 동탄영천로 150'; // 지도 위치를 찾을 때 쓰는 주소 (도로명까지만)
   const WEDDING_AT      = new Date(2027, 7, 21, 18, 0, 0); // 2027-08-21 18:00 (월은 0부터)
   const GALLERY_COUNT   = 12;  // images/gallery/01.jpg ~ 12.jpg
@@ -198,8 +198,42 @@
       else if (index < N) index += N;
       place(xOf(index), 0);
     }
+    // 아래 사진 목록(썸네일): 누르면 위 필름이 그 사진으로 이동
+    const thumbsBox = $('#thumbs');
+    let thumbs = [];
+    if (thumbsBox) {
+      let t = '';
+      for (let i = 0; i < N; i++) {
+        t += `<button type="button" class="thumb" data-index="${i}" aria-label="사진 ${i + 1} 보기">` +
+             `<span class="photo" data-label="${i + 1}"><img src="images/gallery/${pad2(i + 1)}.jpg" alt="" loading="lazy"></span></button>`;
+      }
+      thumbsBox.innerHTML = t;
+      $$('img', thumbsBox).forEach(watchPhoto);
+      thumbs = $$('.thumb', thumbsBox);
+      thumbsBox.addEventListener('click', (e) => {
+        const b = e.target.closest('.thumb');
+        if (!b) return;
+        const k = parseInt(b.dataset.index, 10);
+        let diff = k - (((index % N) + N) % N);
+        if (diff > N / 2) diff -= N;
+        if (diff < -N / 2) diff += N;
+        clearTimeout(timer);
+        if (diff === 0) { schedule(); return; }
+        goTo(index + diff, 700);
+        haptic(8);
+      });
+    }
+    function setActive() {
+      const k = ((index % N) + N) % N;
+      thumbs.forEach((b, i) => {
+        b.classList.toggle('is-active', i === k);
+        b.setAttribute('aria-current', i === k ? 'true' : 'false');
+      });
+    }
+
     function goTo(i, ms) {
       index = i;
+      setActive();
       place(xOf(index), isReduced() ? 0 : ms);
       if (isReduced()) normalize();
     }
@@ -219,6 +253,7 @@
     });
 
     place(xOf(index), 0);
+    setActive();
     window.addEventListener('resize', () => place(xOf(index), 0));
 
     // 화면에 들어오면 자동 넘김 시작
