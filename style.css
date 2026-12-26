@@ -123,7 +123,13 @@ img { display: block; max-width: 100%; }
   background: var(--c-dark);
   color: #fff;
 }
-.cover-photo { position: absolute; inset: 0; }
+/* 제목이 신부 얼굴을 가리지 않도록 사진을 조금 내리고, 윗부분은 어둠으로 자연스럽게 이어줌 */
+.cover-photo {
+  position: absolute; inset: 84px 0 -24px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 150px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 150px);
+}
+.cover-photo img { filter: brightness(0.78); }
 .cover-photo::after { align-items: flex-start; padding-top: 420px; }
 
 /* 스포트라이트: 둥근 창 모양 구멍이 커지며 사라짐 (2초) */
@@ -161,7 +167,7 @@ img { display: block; max-width: 100%; }
 
 .cover-title {
   position: absolute;
-  top: 88px; left: 50%;
+  top: 72px; left: 50%;
   width: 240px; margin-left: -118px;
   text-align: left;
   font-family: var(--f-serif); font-weight: 300;
@@ -498,7 +504,7 @@ img { display: block; max-width: 100%; }
   font-family: var(--f-en); font-size: 8px; letter-spacing: 0.05em;
 }
 .reel-open { display: block; width: 100%; -webkit-tap-highlight-color: transparent; }
-.reel-open .photo { width: 100%; aspect-ratio: 3 / 4; border-radius: 4px; background: #050505; }
+.reel-open .photo { width: 100%; aspect-ratio: 2 / 3; border-radius: 4px; background: #050505; }
 /* 사진을 자르지 않고 통째로: 가로 사진은 위아래에 검은 여백 */
 .reel-open .photo img { object-fit: contain; }
 .reel-nav {
@@ -515,8 +521,8 @@ img { display: block; max-width: 100%; }
 /* 사진 목록 (썸네일) */
 .thumbs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
   margin: 14px 16px 0;
 }
 .thumb {

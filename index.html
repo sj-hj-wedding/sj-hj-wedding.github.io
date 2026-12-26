@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="석주 ෆ 혜준 결혼합니다">
   <meta property="og:description" content="2027. 8. 21. 토요일 오후 6시 · 아르떼벨라 동탄">
-  <meta property="og:image" content="https://sj-hj-wedding.github.io/images/og-ticket.jpg?v=2">
+  <meta property="og:image" content="https://sj-hj-wedding.github.io/images/og-ticket.jpg?v=3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://sj-hj-wedding.github.io/">
@@ -21,7 +21,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="석주 ෆ 혜준 결혼합니다">
   <meta name="twitter:description" content="2027. 8. 21. 토요일 오후 6시 · 아르떼벨라 동탄">
-  <meta name="twitter:image" content="https://sj-hj-wedding.github.io/images/og-ticket.jpg?v=2">
+  <meta name="twitter:image" content="https://sj-hj-wedding.github.io/images/og-ticket.jpg?v=3">
 
   <!-- Fonts: Montserrat(영문) / Cormorant Garamond + Pinyon Script(타이틀) / Six Caps(포스터) / Pretendard(한글) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,8 +39,10 @@
     사진 파일 (images/ 폴더)
       main.jpg            커버 (세로)
       photo-1.jpg         NOW SHOWING 포스터
-      gallery/01~12.jpg   갤러리 + 필름 스트립 (01.jpg 는 티켓 뒷면에도 사용)
-      ending-1.jpg, gallery/02.jpg, photo-2.jpg, gallery/05.jpg   엔딩 화면 (가로 사진)
+      gallery/01~17.jpg   갤러리 + 필름 스트립
+      ticket-back.jpg     티켓 뒷면
+      ending-1~4.jpg      엔딩 화면 (가로 사진)
+      (build_photos.py 가 제스스냅 원본에서 만듦)
     ─────────────────────────────────────────────
   -->
 
@@ -108,7 +110,7 @@
 
     <!-- 2. INVITE (film) -->
     <section class="invite" aria-label="초대의 글">
-      <div class="film film-a" data-aos="fade-up" data-film="01,03,06,09,10,12" aria-hidden="true"></div>
+      <div class="film film-a" data-aos="fade-up" data-film="01,05,03,08,15,11" aria-hidden="true"></div>
 
       <div class="invite-text">
         <svg class="ic-projector" viewBox="0 0 44 30" width="44" height="30" aria-hidden="true">
@@ -136,7 +138,7 @@
         </p>
       </div>
 
-      <div class="film film-b" data-aos="fade-up" data-film="02,04,05,07,08,11" aria-hidden="true"></div>
+      <div class="film film-b" data-aos="fade-up" data-film="09,07,16,14,10,13" aria-hidden="true"></div>
       <div class="torn" aria-hidden="true"></div>
     </section>
 
@@ -258,7 +260,7 @@
             <span class="tk-brand" aria-hidden="true"></span>
           </span>
           <span class="ticket-face ticket-back">
-            <span class="photo tk-photo" data-label="티켓 사진"><img src="images/gallery/01.jpg" alt="" loading="lazy"></span>
+            <span class="photo tk-photo" data-label="티켓 사진"><img src="images/ticket-back.jpg" alt="" loading="lazy"></span>
             <span class="tk-of script">The Wedding of</span>
             <span class="tk-names">HYEJOON &amp; SEOKJOO</span>
           </span>
@@ -271,7 +273,7 @@
     <section class="sec gallery">
       <h2 class="tit-g" data-aos="fade-up"><svg aria-hidden="true"><use href="#ic-badge"/></svg>GALLERY</h2>
       <div class="reel" id="reel" aria-label="사진 갤러리">
-        <!-- JS render: images/gallery/01.jpg ~ 12.jpg -->
+        <!-- JS render: images/gallery/01.jpg ~ 17.jpg -->
       </div>
       <div class="thumbs" id="thumbs" aria-label="사진 목록">
         <!-- JS render: 사진 목록 (누르면 위 필름이 그 사진으로 이동) -->
@@ -369,9 +371,9 @@
       <div class="screen" data-aos="fade" id="screen">
         <div class="screen-inner">
           <span class="photo fr fr1" data-label="엔딩 1"><img src="images/ending-1.jpg" alt="" loading="lazy"></span>
-          <span class="photo fr fr2" data-label="엔딩 2"><img src="images/gallery/02.jpg" alt="" loading="lazy"></span>
-          <span class="photo fr fr3" data-label="엔딩 3"><img src="images/photo-2.jpg" alt="" loading="lazy"></span>
-          <span class="photo fr fr4" data-label="엔딩 4"><img src="images/gallery/05.jpg" alt="" loading="lazy"></span>
+          <span class="photo fr fr2" data-label="엔딩 2"><img src="images/ending-2.jpg" alt="" loading="lazy"></span>
+          <span class="photo fr fr3" data-label="엔딩 3"><img src="images/ending-3.jpg" alt="" loading="lazy"></span>
+          <span class="photo fr fr4" data-label="엔딩 4"><img src="images/ending-4.jpg" alt="" loading="lazy"></span>
           <span class="screen-stamp script" aria-hidden="true">To be continued…</span>
         </div>
       </div>

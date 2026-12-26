@@ -14,13 +14,19 @@
   const SITE_URL        = 'https://sj-hj-wedding.github.io/';
   const SHARE_TITLE     = '석주 ෆ 혜준 결혼합니다';
   const SHARE_DESC      = '2027. 8. 21. 토요일 오후 6시\n아르떼벨라 동탄';
-  const SHARE_IMAGE     = SITE_URL + 'images/og-ticket.jpg?v=2'; // 카톡 카드 이미지 (티켓 모양, 1200 × 630)
+  const SHARE_IMAGE     = SITE_URL + 'images/og-ticket.jpg?v=3'; // 카톡 카드 이미지 (티켓 모양, 1200 × 630)
   const SHARE_IMAGE_W   = 1200;
   const SHARE_IMAGE_H   = 630;
   const VENUE_NAME      = '아르떼벨라 동탄';
   const VENUE_ADDR      = '경기 화성시 동탄영천로 150'; // 지도 위치를 찾을 때 쓰는 주소 (도로명까지만)
   const WEDDING_AT      = new Date(2027, 7, 21, 18, 0, 0); // 2027-08-21 18:00 (월은 0부터)
-  const GALLERY_COUNT   = 12;  // images/gallery/01.jpg ~ 12.jpg
+  const GALLERY_COUNT   = 17;  // images/gallery/01.jpg ~ 17.jpg
+  // 필름·썸네일처럼 잘려 보이는 곳에서 얼굴이 남도록 하는 기준점 (가로 세로, 01번부터 순서대로)
+  const GALLERY_FOCUS   = [
+    '50% 20%', '70% 52%', '50% 35%', '50% 78%', '50% 38%', '40% 15%', '45% 16%', '55% 15%', '50% 8%',
+    '60% 48%', '50% 38%', '50% 25%', '50% 38%', '68% 10%', '22% 30%', '40% 25%', '50% 38%'
+  ];
+  const focusOf = (i) => `style="object-position:${GALLERY_FOCUS[i] || '50% 50%'}"`;
 
   // ---------------------------------------------------------
   // HELPERS
@@ -98,7 +104,7 @@
       const ids = film.dataset.film.split(',').map(s => s.trim()).filter(Boolean);
       if (!ids.length) return;
       const frames = ids.map(id =>
-        `<span class="film-frame"><span class="photo"><img src="images/gallery/${id}.jpg" alt="" loading="lazy"></span></span>`
+        `<span class="film-frame"><span class="photo"><img src="images/gallery/${id}.jpg" ${focusOf(parseInt(id, 10) - 1)} alt="" loading="lazy"></span></span>`
       ).join('');
       // 같은 묶음을 두 번 이어 붙여 끊김 없이 반복
       const track = document.createElement('div');
@@ -205,7 +211,7 @@
       let t = '';
       for (let i = 0; i < N; i++) {
         t += `<button type="button" class="thumb" data-index="${i}" aria-label="사진 ${i + 1} 보기">` +
-             `<span class="photo" data-label="${i + 1}"><img src="images/gallery/${pad2(i + 1)}.jpg" alt="" loading="lazy"></span></button>`;
+             `<span class="photo" data-label="${i + 1}"><img src="images/gallery/${pad2(i + 1)}.jpg" ${focusOf(i)} alt="" loading="lazy"></span></button>`;
       }
       thumbsBox.innerHTML = t;
       $$('img', thumbsBox).forEach(watchPhoto);
